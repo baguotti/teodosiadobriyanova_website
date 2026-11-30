@@ -6,18 +6,22 @@
   "workLinks": [
     {
       "title": "directing",
+      "subtitle": "",
       "link": "/directing"
     },
     {
       "title": "film programming",
+      "subtitle": "",
       "link": "/film-programming"
     },
     {
       "title": "journalism",
+      "subtitle": "",
       "link": "/journalism"
     },
     {
       "title": "producing",
+      "subtitle": "",
       "link": "/producing"
     }
   ]
