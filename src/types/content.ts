@@ -1,14 +1,14 @@
 export interface WorkLink {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   link: string;
 }
 
 export interface AboutData {
-  portrait: string;
+  portrait?: string;
   bio: string;
-  email: string;
-  instagramUrl: string;
+  email?: string;
+  instagramUrl?: string;
   workLinks: WorkLink[];
 }
 

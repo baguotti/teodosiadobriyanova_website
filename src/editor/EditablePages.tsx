@@ -268,7 +268,7 @@ export const EditableAbout: React.FC<{
   const [editingWorkIdx, setEditingWorkIdx] = useState<number | null>(null);
   const [editingContact, setEditingContact] = useState(false);
 
-  const portraitSrc = imagePreviews[data.portrait] || data.portrait;
+  const portraitSrc = data.portrait ? imagePreviews[data.portrait] || data.portrait : '';
 
   return (
     <PageWrapper>
@@ -321,13 +321,13 @@ export const EditableAbout: React.FC<{
             <div className="p-3 rounded border border-[#E5E4E1] bg-[#F4F3F1]/60 space-y-2.5 max-w-sm">
               <FieldInput
                 label="email address"
-                value={data.email}
+                value={data.email || ''}
                 onChange={(email) => onChange({ ...data, email })}
               />
               <FieldInput
                 label="instagram url"
                 isUrl
-                value={data.instagramUrl}
+                value={data.instagramUrl || ''}
                 onChange={(instagramUrl) => onChange({ ...data, instagramUrl })}
               />
             </div>
@@ -385,7 +385,7 @@ export const EditableAbout: React.FC<{
                     />
                     <FieldInput
                       label="short description"
-                      value={item.subtitle}
+                      value={item.subtitle || ''}
                       onChange={(subtitle) =>
                         onChange({
                           ...data,

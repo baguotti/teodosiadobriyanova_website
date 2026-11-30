@@ -51,15 +51,15 @@ async function parseJsonSafe<T>(res: Response): Promise<T | null> {
 function sanitizeContentForPublish(raw: SiteContent): SiteContent {
   return {
     about: {
-      portrait: raw.about.portrait.trim(),
+      portrait: (raw.about.portrait || '').trim(),
       bio: raw.about.bio.trim(),
-      email: raw.about.email.trim(),
+      email: (raw.about.email || '').trim(),
       instagramUrl: normalizeUrl(raw.about.instagramUrl),
       workLinks: raw.about.workLinks
         .filter((w) => w.title.trim())
         .map((w) => ({
           title: w.title.trim(),
-          subtitle: w.subtitle.trim(),
+          subtitle: (w.subtitle || '').trim(),
           link: w.link.trim() || '/',
         })),
     },
@@ -323,7 +323,9 @@ export const VisualEditor: React.FC = () => {
       ...draft,
       about: {
         ...draft.about,
-        portrait: sessionPreviews[draft.about.portrait] || draft.about.portrait,
+        portrait: draft.about.portrait
+          ? sessionPreviews[draft.about.portrait] || draft.about.portrait
+          : draft.about.portrait,
       },
       directing: {
         ...draft.directing,
