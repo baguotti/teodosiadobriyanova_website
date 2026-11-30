@@ -1,0 +1,13 @@
+{
+  "canvas": "#FEFEFD",
+  "canvasSubtle": "#F4F3F1",
+  "border": "#E5E4E1",
+  "ink": "#1E1F22",
+  "inkMuted": "#66686E",
+  "accent": "#2F4B8A",
+  "grainOpacity": 0.032,
+  "imageRadius": 3,
+  "listDensity": "compact",
+  "fontScale": "normal",
+  "maxWidth": 1440
+}

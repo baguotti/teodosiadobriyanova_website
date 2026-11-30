@@ -1,35 +1,43 @@
 import React, { useEffect, useState } from 'react';
 import { PageWrapper } from '../components/layout/PageWrapper';
 import { HandDrawnUnderline } from '../components/ui/HandDrawn';
-import directingData from '../data/directing.json';
+import { usePreviewNavigate, useSiteData } from '../context/siteData';
+import { normalizeUrl } from '../lib/url';
 
 export const Directing: React.FC = () => {
+  const { directing: directingData } = useSiteData();
+  const previewNavigate = usePreviewNavigate();
   const [openCredits, setOpenCredits] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    document.title = 'directing — teodosia dobriyanova';
-  }, []);
+    if (!previewNavigate) {
+      document.title = 'directing — teodosia dobriyanova';
+    }
+  }, [previewNavigate]);
 
   const toggleCredits = (idx: number) => {
     setOpenCredits((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
+
+  const films = directingData.films.filter((f) => f.title.trim());
+  const installations = directingData.installations.filter((i) => i.title.trim());
 
   return (
     <PageWrapper>
       <h1 className="sr-only">directing</h1>
 
       {/* Films */}
-      {directingData.films.length > 0 && (
+      {films.length > 0 && (
         <section className="space-y-3.5">
-          <h2 className="text-sm font-normal text-ink lowercase">
+          <h2 className="text-meta font-normal text-ink lowercase">
             <HandDrawnUnderline size="sm" variant={1}>film</HandDrawnUnderline>
           </h2>
 
           <div className="space-y-8 max-w-2xl">
-            {directingData.films.map((film) => (
-              <div key={film.title} className="space-y-4">
+            {films.map((film, idx) => (
+              <div key={`${film.title}-${idx}`} className="space-y-4">
                 <div className="space-y-0.5 leading-snug">
-                  <h3 className="text-[15px] text-ink">
+                  <h3 className="text-item text-ink">
                     {film.title}
                     {film.translation && (
                       <>
@@ -39,7 +47,7 @@ export const Directing: React.FC = () => {
                     )}
                   </h3>
                   {(film.format || film.status) && (
-                    <p className="text-sm text-ink-muted">
+                    <p className="text-meta text-ink-muted">
                       {film.format}
                       {film.format && film.status ? ' ' : ''}
                       {film.status && (
@@ -50,7 +58,7 @@ export const Directing: React.FC = () => {
                 </div>
 
                 {film.still && (
-                  <div className="w-full max-w-[490px] aspect-[3/2] overflow-hidden rounded-[3px] bg-canvas-subtle/40">
+                  <div className="w-full max-w-[490px] aspect-[3/2] overflow-hidden site-image bg-canvas-subtle/40">
                     <img
                       src={film.still}
                       alt={`Still from ${film.title}`}
@@ -69,24 +77,26 @@ export const Directing: React.FC = () => {
       )}
 
       {/* Interactive Installations */}
-      {directingData.installations.length > 0 && (
+      {installations.length > 0 && (
         <section className="space-y-3.5 pt-2">
-          <h2 className="text-sm font-normal text-ink lowercase">
+          <h2 className="text-meta font-normal text-ink lowercase">
             <HandDrawnUnderline size="sm" variant={3}>interactive installation</HandDrawnUnderline>
           </h2>
 
           <div className="space-y-8 max-w-2xl">
-            {directingData.installations.map((item, idx) => {
+            {installations.map((item, idx) => {
               const showCredits = !!openCredits[idx];
-              const hasCredits = item.credits && item.credits.length > 0;
-              const links = item.links ?? [];
+              const credits = (item.credits ?? []).filter((c) => c.role.trim() || c.name.trim());
+              const hasCredits = credits.length > 0;
+              const links = (item.links ?? []).filter((l) => l.label.trim() && l.url.trim());
+              const mainHref = normalizeUrl(item.url);
 
               return (
-                <div key={item.title} className="space-y-2.5">
-                  <div className="text-[15px] leading-snug">
-                    {item.url ? (
+                <div key={`${item.title}-${idx}`} className="space-y-2.5">
+                  <div className="text-item leading-snug">
+                    {mainHref ? (
                       <a
-                        href={item.url}
+                        href={mainHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-ink hover:text-earth hover:underline decoration-earth/45"
@@ -111,25 +121,25 @@ export const Directing: React.FC = () => {
                       </span>
                     )}
                     {item.year && (
-                      <span className="text-sm text-ink-muted tabular-nums">, {item.year}</span>
+                      <span className="text-meta text-ink-muted tabular-nums">, {item.year}</span>
                     )}
                   </div>
 
                   {item.description && (
-                    <p className="text-sm text-ink-muted leading-relaxed">
+                    <p className="text-meta text-ink-muted leading-relaxed">
                       {item.description}
                     </p>
                   )}
 
                   {(links.length > 0 || hasCredits) && (
-                    <p className="text-sm text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-meta text-ink-muted flex flex-wrap items-center gap-x-3 gap-y-1">
                       {links.map((link, linkIdx) => (
-                        <React.Fragment key={link.url}>
+                        <React.Fragment key={`${link.url}-${linkIdx}`}>
                           {linkIdx > 0 && (
                             <span aria-hidden="true" className="text-border">&middot;</span>
                           )}
                           <a
-                            href={link.url}
+                            href={normalizeUrl(link.url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={
@@ -161,12 +171,12 @@ export const Directing: React.FC = () => {
                   )}
 
                   {showCredits && hasCredits && (
-                    <p className="pt-2 text-sm text-ink-muted leading-relaxed">
-                      {item.credits.map((c, cIdx) => (
+                    <p className="pt-2 text-meta text-ink-muted leading-relaxed">
+                      {credits.map((c, cIdx) => (
                         <React.Fragment key={`${c.role}-${cIdx}`}>
-                          <span className="italic">{c.role}:</span>{' '}
+                          {c.role && <span className="italic">{c.role}:</span>}{' '}
                           <span className="text-ink">{c.name}</span>
-                          {cIdx < item.credits.length - 1 ? ' · ' : ''}
+                          {cIdx < credits.length - 1 ? ' · ' : ''}
                         </React.Fragment>
                       ))}
                     </p>

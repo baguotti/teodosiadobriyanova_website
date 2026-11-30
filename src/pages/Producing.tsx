@@ -1,56 +1,48 @@
 import React, { useEffect, useState } from 'react';
 import { PageWrapper } from '../components/layout/PageWrapper';
 import { HandDrawnUnderline } from '../components/ui/HandDrawn';
-import producingData from '../data/producing.json';
-
-interface Credit {
-  role: string;
-  name: string;
-}
-
-interface ProducingProject {
-  title: string;
-  category?: string;
-  link?: string;
-  description?: string;
-  credits?: Credit[];
-  note?: string;
-  externalLinkText?: string;
-  externalLinkUrl?: string;
-}
+import { usePreviewNavigate, useSiteData } from '../context/siteData';
+import { normalizeUrl } from '../lib/url';
 
 export const Producing: React.FC = () => {
+  const { producing: producingData } = useSiteData();
+  const previewNavigate = usePreviewNavigate();
   const [openCredits, setOpenCredits] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    document.title = 'producing — teodosia dobriyanova';
-  }, []);
+    if (!previewNavigate) {
+      document.title = 'producing — teodosia dobriyanova';
+    }
+  }, [previewNavigate]);
 
   const toggleCredits = (idx: number) => {
     setOpenCredits((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  const projects = producingData.projects as ProducingProject[];
+  const projects = producingData.projects.filter((p) => p.title.trim());
 
   return (
     <PageWrapper>
       <h1 className="sr-only">producing</h1>
 
       <section className="space-y-3.5">
-        <h2 className="text-sm font-normal text-ink lowercase">
+        <h2 className="text-meta font-normal text-ink lowercase">
           <HandDrawnUnderline size="sm" variant={1}>selected projects</HandDrawnUnderline>
         </h2>
 
-        <ul className="list-disc pl-5 marker:text-ink-muted space-y-1 max-w-4xl">
+        <ul className="list-disc pl-5 marker:text-ink-muted site-list max-w-4xl">
           {projects.map((project, idx) => {
             const showCredits = !!openCredits[idx];
-            const hasCredits = !!(project.credits && project.credits.length > 0);
+            const credits = (project.credits ?? []).filter((c) => c.role.trim() || c.name.trim());
+            const hasCredits = credits.length > 0;
+            const href = normalizeUrl(project.link);
+            const noteHref = normalizeUrl(project.externalLinkUrl);
 
             return (
-              <li key={project.title} className="text-[15px] leading-snug">
-                {project.link ? (
+              <li key={`${project.title}-${idx}`} className="text-item leading-snug">
+                {href ? (
                   <a
-                    href={project.link}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-ink hover:text-earth hover:underline decoration-earth/45"
@@ -70,7 +62,7 @@ export const Producing: React.FC = () => {
                       type="button"
                       onClick={() => toggleCredits(idx)}
                       aria-expanded={showCredits}
-                      className="text-sm text-earth hover:text-ink hover:underline decoration-earth/45 lowercase cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth"
+                      className="text-meta text-earth hover:text-ink hover:underline decoration-earth/45 lowercase cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-earth"
                     >
                       credits
                     </button>
@@ -78,33 +70,33 @@ export const Producing: React.FC = () => {
                 )}
 
                 {project.description && (
-                  <p className="mt-0.5 text-sm text-ink-muted leading-snug max-w-2xl">
+                  <p className="mt-0.5 text-meta text-ink-muted leading-snug max-w-2xl">
                     {project.description}
                   </p>
                 )}
 
                 {showCredits && hasCredits && (
-                  <div className="mt-1.5 mb-2 space-y-1.5 text-sm text-ink-muted leading-relaxed max-w-2xl">
+                  <div className="mt-1.5 mb-2 space-y-1.5 text-meta text-ink-muted leading-relaxed max-w-2xl">
                     <p>
-                      {project.credits!.map((c, cIdx) => (
+                      {credits.map((c, cIdx) => (
                         <React.Fragment key={`${c.role}-${cIdx}`}>
-                          <span className="italic">{c.role}:</span>{' '}
+                          {c.role && <span className="italic">{c.role}:</span>}{' '}
                           <span className="text-ink">{c.name}</span>
-                          {cIdx < project.credits!.length - 1 ? ' · ' : ''}
+                          {cIdx < credits.length - 1 ? ' · ' : ''}
                         </React.Fragment>
                       ))}
                     </p>
                     {project.note && (
                       <p className="text-xs text-ink-muted">
                         {project.note}{' '}
-                        {project.externalLinkUrl && (
+                        {noteHref && (
                           <a
-                            href={project.externalLinkUrl}
+                            href={noteHref}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-ink hover:text-earth hover:underline decoration-earth/45"
                           >
-                            {project.externalLinkText || project.externalLinkUrl}
+                            {project.externalLinkText || noteHref}
                           </a>
                         )}
                       </p>

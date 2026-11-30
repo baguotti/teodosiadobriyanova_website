@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Navbar } from './components/layout/Navbar';
 import { PageWrapper } from './components/layout/PageWrapper';
+import { SiteDataProvider } from './context/SiteDataContext';
 import { Home } from './pages/Home';
 import { Directing } from './pages/Directing';
 import { FilmProgramming } from './pages/FilmProgramming';
@@ -9,6 +10,9 @@ import { Journalism } from './pages/Journalism';
 import { Producing } from './pages/Producing';
 
 const Planeta = lazy(() => import('./pages/Planeta').then((m) => ({ default: m.Planeta })));
+const VisualEditor = lazy(() =>
+  import('./editor/VisualEditor').then((m) => ({ default: m.VisualEditor })),
+);
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -22,7 +26,7 @@ const ScrollToTop: React.FC = () => {
 
 const NotFound: React.FC = () => (
   <PageWrapper>
-    <p className="text-[15px] text-ink-muted leading-relaxed">
+    <p className="text-item text-ink-muted leading-relaxed">
       page not found.{' '}
       <Link to="/" className="text-ink hover:text-earth hover:underline decoration-earth/45">
         return home
@@ -31,10 +35,26 @@ const NotFound: React.FC = () => (
   </PageWrapper>
 );
 
-export function App() {
+const AppShell: React.FC = () => {
+  const { pathname } = useLocation();
+  const isEditor = pathname === '/edit' || pathname.startsWith('/edit/');
+
+  if (isEditor) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-canvas text-ink flex items-center justify-center text-sm text-ink-muted">
+            loading editor…
+          </div>
+        }
+      >
+        <VisualEditor />
+      </Suspense>
+    );
+  }
+
   return (
-    <Router>
-      <ScrollToTop />
+    <SiteDataProvider>
       <div className="min-h-screen flex flex-col bg-canvas text-ink">
         <Navbar />
         <div className="flex-grow">
@@ -56,6 +76,15 @@ export function App() {
           </Routes>
         </div>
       </div>
+    </SiteDataProvider>
+  );
+};
+
+export function App() {
+  return (
+    <Router>
+      <ScrollToTop />
+      <AppShell />
     </Router>
   );
 }
