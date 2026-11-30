@@ -1122,7 +1122,7 @@ export const EditableJournalism: React.FC<{
                       <FieldInput
                         label="link"
                         isUrl
-                        value={item.url}
+                        value={item.url || ''}
                         placeholder="https://..."
                         onChange={(url) =>
                           onChange({ ...data, [listKey]: updateItem(list, idx, { url }) })

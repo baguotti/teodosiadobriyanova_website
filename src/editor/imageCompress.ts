@@ -64,7 +64,8 @@ export async function compressImageFile(
     }
 
     const stamp = Date.now().toString(36).slice(-5);
-    const filename = `${sanitizeBaseName(file.name)}-${stamp}.jpg`;
+    const rand = Math.random().toString(36).slice(2, 5);
+    const filename = `${sanitizeBaseName(file.name)}-${stamp}${rand}.jpg`;
 
     return {
       filename,

@@ -68,7 +68,7 @@ export interface FilmProgrammingData {
 export interface JournalismItem {
   title: string;
   outlet?: string;
-  url: string;
+  url?: string;
 }
 
 export interface JournalismData {
